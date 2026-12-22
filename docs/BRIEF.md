@@ -1,14 +1,14 @@
 # Customer brief: P7 Wake Word on a CPU (Cradlelog)
 
-From `learning/research_notes/project-customer-briefs.md`, written 22 Dec 2026 around the user's pick. Page: https://claude.ai/artifact/QxpTtjo35z6ZncwyL9KsLu
+Written 22 Dec 2026. The customer problem was picked from a research vault of real-world problems; this brief aims the build at it.
 
 **Scope:** Fits the spec
 
 **Customer:** Infant-room teachers at childcare centres; directors pay per room
 
-**Their pain:** "I can't log a bottle feed while I'm holding the baby."
+**The problem, as the customer would put it** (a paraphrase from research notes, not a quote from a real person): "I can't log a bottle feed while I'm holding the baby."
 
-**Evidence:** Unsourced (model-written). Vault entry `niches/childcare-centers/infant-toddler-rooms/build.md` in `~/Desktop/code/problem-discovery-index/problem-index/`.
+**Evidence:** Unsourced (model-written). Research vault entry `niches/childcare-centers/infant-toddler-rooms/build.md`.
 
 ## What changes in the build
 
@@ -29,7 +29,7 @@ False accepts per hour in nursery noise at the chosen threshold, the miss rate, 
 
 > In a room with a crying baby, false accepts per hour decide whether the teachers keep the device switched on.
 
-## Before saying it in public
+## Limits and guardrails
 
 - "Feeding", "diaper" and "nap" are not in Speech Commands, so any custom-word result rests on small data.
 - Use no recordings of real children.

@@ -2,11 +2,11 @@
 
 Hands-free logging for infant-room teachers: say it, and the feed is logged.
 
-P7 of the voice AI study track: **Wake Word on a CPU**. Private repo.
+P7 of a 20-build voice AI portfolio: **Wake Word on a CPU**. Written with Claude Code; `CLAUDE.md` holds the rules the agent follows.
 
 **Customer:** Infant-room teachers at childcare centres; directors pay per room.
 
-**Their pain:** "I can't log a bottle feed while I'm holding the baby."
+**The problem, in their words** (paraphrased from research notes): "I can't log a bottle feed while I'm holding the baby."
 
 **Status:** Not started.
 
@@ -19,7 +19,7 @@ From this folder, once it is built:
 ./vl -m pytest p07_wakeword -q
 ```
 
-`./vl` runs the shared voicelab environment on 8 of the 16 cores at low priority.
+`./vl` runs the shared environment of the study-track workspace on 8 of the 16 cores at low priority. Outside that workspace, use any Python 3.12 environment with numpy, scipy, torch (CPU) and the packages in `requirements-extra.txt`.
 
 ## Read more
 
@@ -27,3 +27,7 @@ From this folder, once it is built:
 - `docs/SPEC.md`: the full project spec from the roadmap.
 - Deck: `../../study-track/tours/p07.html`
 - `CLAUDE.md`: the rules the building agent follows.
+
+## Licence
+
+Code and docs: MIT (see `LICENSE`). Third-party data and anything derived from it keep their own licences, listed in `NOTICE.md`.
