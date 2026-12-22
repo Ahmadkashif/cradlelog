@@ -1,7 +1,8 @@
 """Train one network on the cached copies and keep the best validation checkpoint.
 
 What it is: AdamW with a learning rate that rises quickly and then falls, one
-cached copy per epoch, and a clock that stops the run at --minutes.
+cached copy per epoch, and a clock that pauses the run at --minutes. A paused
+run saves everything it needs, and the same command carries on from there.
 
 Why it exists: every run in the ablation goes through this one function, so the
 runs differ only by the flag being tested. The checkpoint is chosen on
@@ -38,12 +39,13 @@ class TrainConfig:
     width: int = 64
     augment: str = "all"
     balance: str = "none"
-    epochs: int = 12
+    epochs: int = 10
     minutes: float = 18.0
     lr: float = 4e-3
     batch: int = 128
     init: str = ""
     seed: int = SEED
+    threads: int = 8
 
 
 def to_tensor(db: np.ndarray, normalizer: Normalizer) -> torch.Tensor:
@@ -106,8 +108,8 @@ def run_epoch(model, optimizer, schedule, loss_fn, x, y, order, config, generato
 
 
 def train(config: TrainConfig) -> dict:
+    torch.set_num_threads(config.threads)
     torch.manual_seed(config.seed)
-    rng, generator = np.random.default_rng(config.seed), torch.Generator().manual_seed(config.seed)
     normalizer = training_normalizer(config.task)
     x_val, y_val = load_validation(config.task)
     x_val = to_tensor(x_val, normalizer)
@@ -117,26 +119,53 @@ def train(config: TrainConfig) -> dict:
     steps = len(load_copy(config.task, version, 0)[1]) // config.batch * config.epochs
     optimizer = torch.optim.AdamW(model.parameters(), config.lr, weight_decay=WEIGHT_DECAY)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, config.lr, total_steps=steps + 1, pct_start=WARMUP_SHARE)
-    history, best, started = [], -1.0, time.perf_counter()
-    for epoch in range(config.epochs):
+    history = resume(config, model, optimizer, schedule)
+    best, before = max((h["val"] for h in history), default=-1.0), history[-1]["minutes"] if history else 0.0
+    started, first = time.perf_counter(), len(history)
+    for epoch in range(first, config.epochs):
+        rng = np.random.default_rng([config.seed, epoch])            # per epoch, so a paused run repeats exactly
+        generator = torch.Generator().manual_seed(1000 * config.seed + epoch)
         db, labels = load_copy(config.task, version, epoch % COPIES[config.task])
         weights = class_weights(labels, len(LABELS[config.task])) if config.balance == "weighted" else None
         x, y = to_tensor(db, normalizer), torch.from_numpy(labels)
         loss = run_epoch(model, optimizer, schedule, nn.CrossEntropyLoss(weights), x, y,
                          epoch_order(labels, config.balance, rng), config, generator)
-        value, minutes = score(predict(model, x_val), y_val, config.task), (time.perf_counter() - started) / 60
-        history.append({"epoch": epoch + 1, "loss": loss, "val": value, "minutes": minutes})
-        print(f"epoch {epoch + 1:2d}/{config.epochs}  loss {loss:.3f}  validation {100 * value:5.2f}%  "
-              f"{minutes:5.1f} min", flush=True)
+        value, spent = score(predict(model, x_val), y_val, config.task), (time.perf_counter() - started) / 60
+        history.append({"epoch": epoch + 1, "loss": loss, "val": value, "minutes": before + spent})
+        print(f"{config.name:<20} epoch {epoch + 1:2d}/{config.epochs}  loss {loss:.3f}  validation {100 * value:5.2f}%  "
+              f"{before + spent:5.1f} min", flush=True)
         if value > best:
             best = value
             save(model, normalizer, config, history)
-        if minutes * (epoch + 2) / (epoch + 1) > config.minutes and epoch + 1 < config.epochs:
-            print(f"stopped: another epoch would pass {config.minutes:.0f} minutes")
-            break
+        torch.save({"config": asdict(config), "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                    "schedule": schedule.state_dict(), "history": history}, paused_file(config))
+        if spent * (epoch + 2 - first) / (epoch + 1 - first) > config.minutes and epoch + 1 < config.epochs:
+            print(f"{config.name}: paused after epoch {epoch + 1}. Run the same command to carry on.")
+            return {"best": best, "history": history}
     (OUTPUT_DIR / f"history_{config.name}.json").write_text(json.dumps({"config": asdict(config), "history": history}, indent=1))
-    print(f"kept the best epoch: validation {100 * best:.2f}%")
+    paused_file(config).unlink(missing_ok=True)
+    print(f"{config.name}: kept the best epoch, validation {100 * best:.2f}%")
     return {"best": best, "history": history}
+
+
+def paused_file(config: TrainConfig) -> Path:
+    return MODEL_DIR / config.name / "paused.pt"
+
+
+def resume(config: TrainConfig, model, optimizer, schedule) -> list[dict]:
+    """Load a paused run into the given objects. Returns its history, or [] for a fresh start."""
+    paused_file(config).parent.mkdir(parents=True, exist_ok=True)
+    if not paused_file(config).exists():
+        return []
+    state = torch.load(paused_file(config), weights_only=True)
+    changed = [k for k, v in asdict(config).items() if k not in ("minutes", "threads") and state["config"][k] != v]
+    if changed:
+        raise ValueError(f"{config.name} is paused with other settings for {', '.join(changed)}. Delete {paused_file(config)} to start again.")
+    model.load_state_dict(state["model"])
+    optimizer.load_state_dict(state["optimizer"])
+    schedule.load_state_dict(state["schedule"])
+    print(f"{config.name}: carrying on after epoch {len(state['history'])}")
+    return state["history"]
 
 
 def save(model: nn.Module, normalizer: Normalizer, config: TrainConfig, history: list[dict]) -> Path:

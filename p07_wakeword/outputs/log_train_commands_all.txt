@@ -1,0 +1,5 @@
+$ ./vl -m p07_wakeword train --augment all --epochs 6 --minutes 19.5
+
+== Training commands_all ==
+commands_all: 23,180 parameters, 10.6 M multiply-adds
+epoch  1/6  loss 2.241  validation 53.48%    5.3 min

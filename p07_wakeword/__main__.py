@@ -73,13 +73,18 @@ def add_training(sub) -> None:
     p.add_argument("--width", type=int, default=64)
     p.add_argument("--augment", choices=("none", "shift-noise", "all"), default="all")
     p.add_argument("--balance", choices=("none", "weighted", "sampler"), default="none")
-    p.add_argument("--epochs", type=int, default=12)
-    p.add_argument("--minutes", type=float, default=18.0, help="stop before this")
+    p.add_argument("--epochs", type=int, default=10)
+    p.add_argument("--minutes", type=float, default=18.0, help="pause before this; run again to carry on")
+    p.add_argument("--threads", type=int, default=8)
     p.add_argument("--lr", type=float, default=4e-3)
     p.add_argument("--batch", type=int, default=128)
     p.add_argument("--init", default="", help="start from this trained model's body")
     p.add_argument("--name", default="", help="folder name for the model")
     p.add_argument("--seed", type=int, default=0)
+    p = sub.add_parser("ablation-train", help="train the four 12-class networks side by side")
+    p.add_argument("--epochs", type=int, default=10)
+    p.add_argument("--minutes", type=float, default=18.0, help="pause before this; run again to carry on")
+    p.add_argument("--threads", type=int, default=2, help="for each network")
     sub.add_parser("ablation", help="compare the four 12-class runs on the test set")
     p = sub.add_parser("eval", help="accuracy, per class, confusion matrix")
     p.add_argument("--model", default="commands_all")
@@ -217,7 +222,7 @@ def handler_for(command: str):
         return run_serve
     from p07_wakeword import run_ship, run_train, run_wake
 
-    name = f"run_{command}"
+    name = f"run_{command.replace('-', '_')}"
     return next(getattr(module, name) for module in (run_train, run_wake, run_ship) if hasattr(module, name))
 
 

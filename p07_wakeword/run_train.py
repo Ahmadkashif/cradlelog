@@ -1,4 +1,4 @@
-"""CLI handlers: cache, models, train, ablation, eval, errors.
+"""CLI handlers: cache, models, train, ablation-train, ablation, eval, errors.
 
 What it is: each handler runs one experiment from the training half of the
 project and prints its table. The maths lives in the library files.
@@ -6,6 +6,8 @@ project and prints its table. The maths lives in the library files.
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 
 import numpy as np
 
@@ -49,7 +51,29 @@ def run_train(args) -> None:
     name = args.name or (f"commands_{'cnn' if args.model == 'cnn' else args.augment}" if args.task == "commands" else "wake")
     heading(f"Training {name}")
     train(TrainConfig(name, args.task, args.model, args.width, args.augment, args.balance, args.epochs,
-                      args.minutes, args.lr, args.batch, args.init, args.seed))
+                      args.minutes, args.lr, args.batch, args.init, args.seed, args.threads))
+
+
+def run_ablation_train(args) -> None:
+    """Train the four 12-class networks side by side. Same clock, same busy machine, so the comparison stays fair.
+
+    Two threads each beats eight threads one after another: this small network
+    spends about twice the CPU time per clip when it is split over eight cores.
+    """
+    heading(f"Training {len(ABLATION)} networks at once, {args.threads} threads each, {args.epochs} epochs")
+    runs = {"commands_cnn": ["--model", "cnn"], "commands_none": ["--augment", "none"],
+            "commands_shift-noise": ["--augment", "shift-noise"], "commands_all": []}
+    todo = [name for name in runs if not finished(name, args.epochs)]
+    jobs = [subprocess.Popen([sys.executable, "-u", "-m", "p07_wakeword", "train", "--name", name, *runs[name],
+                              "--epochs", str(args.epochs), "--minutes", str(args.minutes), "--threads", str(args.threads)])
+            for name in todo]
+    if any([job.wait() for job in jobs]):
+        raise RuntimeError("a training run failed, see above")
+
+
+def finished(name: str, epochs: int) -> bool:
+    file = OUTPUT_DIR / f"history_{name}.json"
+    return file.exists() and json.loads(file.read_text())["config"]["epochs"] == epochs
 
 
 def run_ablation(args) -> None:
