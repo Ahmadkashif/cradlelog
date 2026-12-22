@@ -1,0 +1,100 @@
+"""CLI handlers: cache, models, train, ablation, eval, errors.
+
+What it is: each handler runs one experiment from the training half of the
+project and prints its table. The maths lives in the library files.
+"""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+
+from p01_phoneline import player
+from p02_features.console import heading, kv, print_table, short_path
+from p07_wakeword import COMMAND_LABELS, LABELS, MODEL_DIR, OUTPUT_DIR, SEED, cache, plots
+from p07_wakeword.data import OFFICIAL_TEST_DIR, official_test
+from p07_wakeword.evaluate import (confusion_matrix, per_class, surest_errors, test_probabilities,
+                                   wilson_interval)
+from p07_wakeword.models import MODELS, build_model, count_multiplies, count_parameters, receptive_field
+from p07_wakeword.runtime import Scorer
+from p07_wakeword.train import TrainConfig, train
+
+ABLATION = {"commands_cnn": "baseline CNN, all augmentation", "commands_none": "DS-CNN, none",
+            "commands_shift-noise": "DS-CNN, shift + noise", "commands_all": "DS-CNN, shift + noise + SpecAugment"}
+
+
+def run_cache(args) -> None:
+    heading("Log-mel copies for training")
+    for task in args.task:
+        copies = range(args.copies or cache.COPIES[task])
+        for version in args.version:
+            cache.build(task, version, copies)
+        cache.build_validation(task)
+
+
+def run_models(args) -> None:
+    heading(f"Network sizes, width {args.width}, input 40 bands x 51 frames")
+    rows = []
+    for name in MODELS:
+        model = build_model(name, len(COMMAND_LABELS), args.width)
+        bands, frames = receptive_field(model)
+        rows.append((name, f"{count_parameters(model):,}", f"{count_multiplies(model) / 1e6:.1f}", bands, frames * 20))
+    print_table(["model", "parameters", "M multiply-adds", "sees bands", "sees ms"], rows)
+    ordinary, split = 9 * args.width ** 2, 9 * args.width + args.width ** 2
+    kv(f"one 3 x 3 layer, {args.width} to {args.width} channels, ordinary", f"{ordinary:,}", "weights")
+    kv("the same layer, depthwise separable", f"{split:,}", f"weights ({ordinary / split:.1f}x fewer)")
+
+
+def run_train(args) -> None:
+    name = args.name or (f"commands_{'cnn' if args.model == 'cnn' else args.augment}" if args.task == "commands" else "wake")
+    heading(f"Training {name}")
+    train(TrainConfig(name, args.task, args.model, args.width, args.augment, args.balance, args.epochs,
+                      args.minutes, args.lr, args.batch, args.init, args.seed))
+
+
+def run_ablation(args) -> None:
+    """The four 12-class runs side by side on the official test set."""
+    heading("Ablation: official 12-class test set, 4,890 clips")
+    truth, rows, curves = official_test()[1], [], {}
+    for name, label in ABLATION.items():
+        guess = test_probabilities(Scorer(name, "torch", 8)).argmax(1)
+        right = int((guess == truth).sum())
+        low, high = wilson_interval(right, len(truth))
+        history = json.loads((OUTPUT_DIR / f"history_{name}.json").read_text())["history"]
+        curves[label] = history
+        rows.append((label, len(history), f"{history[-1]['minutes']:.1f}", f"{100 * max(h['val'] for h in history):.2f}",
+                     f"{100 * right / len(truth):.2f}", f"{100 * low:.1f} to {100 * high:.1f}"))
+    print_table(["run", "epochs", "minutes", "validation %", "test %", "95% interval"], rows)
+    print("Published, not reproduced here: 88.2% (Warden 2018), 95.4% (DS-CNN, Hello Edge 2017).")
+    print(f"plot: {short_path(plots.histories(curves))}")
+
+
+def run_eval(args) -> None:
+    scorer, truth = Scorer(args.model, args.engine, 8), official_test()[1]
+    probabilities = test_probabilities(scorer, args.inject)
+    guess = probabilities.argmax(1)
+    matrix = confusion_matrix(truth, guess)
+    heading(f"{args.model} ({args.engine}) on the official test set, fault: {args.inject}")
+    low, high = wilson_interval(int(np.trace(matrix)), len(truth))
+    kv("top-1 accuracy", f"{100 * np.trace(matrix) / len(truth):.2f} %", f"(95% interval {100 * low:.1f} to {100 * high:.1f})")
+    if args.per_class:
+        table = 100 * per_class(matrix)
+        print_table(["class", "clips", "precision %", "recall %", "F1 %"],
+                    [(label, int(matrix[i].sum()), *(f"{v:.1f}" for v in table[i])) for i, label in enumerate(COMMAND_LABELS)])
+        kv("macro F1", f"{table[:, 2].mean():.2f} %")
+    pairs = [(matrix[i, j], COMMAND_LABELS[i], COMMAND_LABELS[j]) for i in range(12) for j in range(12) if i != j]
+    print("most common mix-ups: " + ", ".join(f"{a.strip('_')} heard as {b.strip('_')} ({n})" for n, a, b in sorted(pairs, reverse=True)[:5]))
+    suffix = "" if args.inject == "none" else f"_{args.inject}"
+    print(f"plot: {short_path(plots.confusion(matrix, f'{args.model}, fault: {args.inject}', f'confusion_{args.model}{suffix}'))}")
+
+
+def run_errors(args) -> None:
+    """The ten surest mistakes, to listen to. What a person hears in them is for the owner to fill in."""
+    errors = surest_errors(test_probabilities(Scorer(args.model, "torch", 8)), official_test()[1], args.count)
+    heading(f"The {len(errors)} surest mistakes of {args.model}")
+    print_table(["#", "said", "heard as", "confidence", "clip", "what I hear"],
+                [(i, e["truth"], e["guess"].strip("_"), f"{e['confidence']:.3f}", e["file"], "(not yet listened to)")
+                 for i, e in enumerate(errors, 1)])
+    for error in errors if args.play and player.can_play() else []:
+        input(f"Enter plays: said '{error['truth']}', heard as '{error['guess'].strip('_')}' ")
+        player.play(OFFICIAL_TEST_DIR / error["file"])

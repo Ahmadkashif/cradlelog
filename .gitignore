@@ -17,3 +17,5 @@ checkpoints/
 runs/
 wandb/
 mlruns/
+# Rebuilt on every demo run; may contain ESC-50 noise (CC BY-NC), so never commit it
+p07_wakeword/outputs/demo/

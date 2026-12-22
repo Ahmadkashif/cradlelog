@@ -1,0 +1,16 @@
+commands_shift-noise_1.npy        36923 clips   150.6 MB   17.0 s
+commands_shift-noise_2.npy        36923 clips   150.6 MB   13.4 s
+commands_shift-noise_3.npy        36923 clips   150.6 MB   14.3 s
+commands_shift-noise_4.npy        36923 clips   150.6 MB   10.9 s
+commands_shift-noise_5.npy        36923 clips   150.6 MB    9.8 s
+commands_clean_1.npy              36923 clips   150.6 MB    8.3 s
+commands_clean_2.npy              36923 clips   150.6 MB    8.7 s
+commands_clean_3.npy              36923 clips   150.6 MB   10.2 s
+commands_clean_4.npy              36923 clips   150.6 MB   17.3 s
+commands_clean_5.npy              36923 clips   150.6 MB   10.5 s
+wake_clean_0.npy                  38130 clips   155.6 MB   11.7 s
+wake_shift-noise_0.npy            38130 clips   155.6 MB   10.9 s
+wake_shift-noise_1.npy            38130 clips   155.6 MB   12.0 s
+wake_shift-noise_2.npy            38130 clips   155.6 MB   10.9 s
+wake_shift-noise_3.npy            38130 clips   155.6 MB   11.1 s
+wake validation: 10959 clips
