@@ -18,7 +18,7 @@ from p02_features.console import heading, kv, print_table
 from p07_wakeword import MODEL_DIR, OUTPUT_DIR
 from p07_wakeword.data import SPEECH_DIR, official_test, split_files
 from p07_wakeword.evaluate import test_pictures, test_probabilities
-from p07_wakeword.export import export_onnx, largest_gap, quantize
+from p07_wakeword.export import export_onnx, largest_gap, quantize, same_answers
 from p07_wakeword.latency import measure
 from p07_wakeword.runtime import COMMAND_MODEL, FILES, WAKE_MODEL, Scorer
 from p07_wakeword.service import HOST
@@ -45,8 +45,9 @@ def run_export(args) -> None:
             size = (folder / FILES[engine]).stat().st_size / 1e3
             gap = "-" if engine == "torch" else f"{largest_gap(name, 'torch', engine, test_pictures()):.6f}"
             top1 = f"{100 * accuracy(name, engine):.2f}" if name.startswith("commands") else "-"
-            rows.append((engine, f"{size:.0f}", gap, top1))
-        print_table(["engine", "file kB", "largest logit gap", "test top-1 %"], rows)
+            same = "-" if engine == "torch" else f"{100 * same_answers(name, 'torch', engine, test_pictures()):.2f}"
+            rows.append((engine, f"{size:.0f}", gap, same, top1))
+        print_table(["engine", "file kB", "largest logit gap", "same answer %", "test top-1 %"], rows)
         if suffix == "trial":
             (folder / FILES["trial"]).unlink()
 

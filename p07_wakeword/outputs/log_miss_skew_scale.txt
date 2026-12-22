@@ -1,0 +1,10 @@
+$ ./vl -m p07_wakeword miss --inject skew-scale
+
+== Missed 'marvin', 195 test clips from 150 speakers, threshold 0.9975, fault: skew-scale ==
+sound               heard  missed  missed %  median s to trigger  extra triggers
+------------------  -----  ------  --------  -------------------  --------------
+quiet room            130      65      33.3                 0.87               0
+20 dB over nursery    134      61      31.3                 0.87               0
+10 dB over nursery    119      76      39.0                 0.89               0
+0 dB over nursery      54     141      72.3                 0.91               0
+Seconds count from the start of the 1 s clip. Extra triggers: second fires on one word, or fires between words.

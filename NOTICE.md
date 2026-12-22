@@ -11,7 +11,7 @@ All clips come from **Speech Commands v0.02**, Pete Warden, Google, 2018. https:
 | Files in `p07_wakeword/outputs/` | Made from | Licence of the source |
 |---|---|---|
 | `confusion_*`, `ablation_curves.png`, `history_*`, the pictures and weights in `deck_data.js` | Speech Commands v0.02 (above) | CC BY 4.0 |
-| `wake_*`, `miss_*`, `det.json`, `wake_det.png`, `threshold.json` | Counts and scores of our detector on Speech Commands, ESC-50 and LibriSpeech. No sound or picture of a clip. | CC BY 4.0 (Speech Commands, LibriSpeech), CC BY-NC 3.0 (ESC-50) |
+| `wake_*`, `miss_*`, `demo_timeline.png`, `det.json`, `wake_det.png`, `threshold.json` | Counts and scores of our detector on Speech Commands, ESC-50 and LibriSpeech. No sound or picture of a clip. | CC BY 4.0 (Speech Commands, LibriSpeech), CC BY-NC 3.0 (ESC-50) |
 
 LibriSpeech dev-clean: Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur. https://www.openslr.org/12
 

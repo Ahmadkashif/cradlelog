@@ -1,0 +1,11 @@
+$ ./vl -m p07_wakeword wake --threshold 0.5 --hours 1
+
+== False accepts on test sound, threshold 0.5000, fault: none ==
+nursery-words: set off by no (15), go (11), up (11), yes (11), off (10), right (9)
+household: set off by dog (4), right (3), backward (1), bed (1), bird (1), follow (1)
+stream         hours  different noise, min  false accepts  per hour  95% interval
+-------------  -----  --------------------  -------------  --------  ----------------
+nursery         1.00                   3.7            320    320.00  285.90 to 357.05
+nursery-words   1.00                   3.7            303    303.00  269.84 to 339.11
+household       1.00                   1.3             14     14.00  7.65 to 23.49
+talk            1.00                  60.0            553    553.00  507.86 to 601.07

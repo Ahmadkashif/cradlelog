@@ -89,3 +89,9 @@ def largest_gap(name: str, first: str, second: str, pictures_db: np.ndarray) -> 
     """Largest difference between two engines over every logit of every clip."""
     a, b = (Scorer(name, engine).from_db(pictures_db) for engine in (first, second))
     return float(np.abs(a - b).max())
+
+
+def same_answers(name: str, first: str, second: str, pictures_db: np.ndarray) -> float:
+    """Share of clips on which two engines pick the same class."""
+    a, b = (Scorer(name, engine).from_db(pictures_db).argmax(1) for engine in (first, second))
+    return float(np.mean(a == b))

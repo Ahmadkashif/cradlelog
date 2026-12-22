@@ -1,4 +1,4 @@
-$ ./vl -m p07_wakeword threshold
+$ ./vl -m p07_wakeword threshold --save
 
 == Choosing the threshold on development sound (ESC-50 folds 1-2, validation words) ==
 threshold  false accepts  per hour  missed % at 10 dB

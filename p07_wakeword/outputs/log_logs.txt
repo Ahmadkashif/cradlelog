@@ -1,0 +1,7 @@
+$ ./vl -m p07_wakeword logs
+
+== Wrong log lines: wake word, then a command within 3 s, threshold 0.9975 ==
+stream   hours  false wakes  wrong log lines  per hour  95% interval
+-------  -----  -----------  ---------------  --------  ------------
+nursery   1.00            1                1      1.00  0.03 to 5.57
+talk      5.00          155                8      1.60  0.69 to 3.15

@@ -1,0 +1,7 @@
+$ ./vl -m p07_wakeword wake --stream nursery nursery-words --inject skew-norm
+
+== False accepts on test sound, threshold 0.9975, fault: skew-norm ==
+stream         hours  different noise, min  false accepts  per hour  95% interval
+-------------  -----  --------------------  -------------  --------  ------------
+nursery         1.00                   3.7              0      0.00  0.00 to 3.69
+nursery-words   1.00                   3.7              0      0.00  0.00 to 3.69

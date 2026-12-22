@@ -8,8 +8,8 @@ Why it exists: other programs should not need our Python code. Everything a
 stranger can send is checked first: size, format, length and rate.
 Deck slide: "Service and skew".
 """
-from __future__ import annotations
-
+# No "from __future__ import annotations" here: FastAPI reads the type of `request` at run time,
+# and as text it could not find Request, which is imported inside create_app.
 import io
 import time
 import wave

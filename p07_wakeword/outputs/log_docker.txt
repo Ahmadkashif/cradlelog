@@ -1,0 +1,14 @@
+$ docker run --rm --cpuset-cpus 0-7 -p 127.0.0.1:8007:8007 cradlelog:local
+$ curl -s http://127.0.0.1:8007/healthz
+{"status":"ok","engine":"int8"}
+$ curl -s --data-binary @p07_wakeword/samples/go.wav http://127.0.0.1:8007/classify
+{"label":"go","probability":0.9835,"wake_probability":0.0001,"milliseconds":10.64}
+$ curl -s --data-binary @p07_wakeword/samples/down.wav http://127.0.0.1:8007/classify
+{"label":"down","probability":0.9963,"wake_probability":0.0,"milliseconds":1.79}
+$ curl -s --data-binary @p07_wakeword/samples/marvin.wav http://127.0.0.1:8007/classify
+{"label":"_unknown_","probability":0.9894,"wake_probability":0.9999,"milliseconds":3.54}
+$ curl -s --data-binary @README.md http://127.0.0.1:8007/classify      (not a WAV)
+{"detail":"the body is not a PCM WAV file"} HTTP 400
+$ docker images cradlelog:local
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+cradlelog:local   5304c0ed186b        411MB          100MB   U    

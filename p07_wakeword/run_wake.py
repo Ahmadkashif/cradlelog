@@ -17,6 +17,7 @@ from p07_wakeword.detector import DetectorConfig
 from p07_wakeword.enroll import enroll, record_word
 from p07_wakeword.faults import broken_detector, feature_fault
 from p07_wakeword.runtime import COMMAND_MODEL, WAKE_MODEL, Scorer
+from p07_wakeword.logbook import COMMAND_WINDOW_S, Assistant
 from p07_wakeword.streams import DEV_STREAMS, STREAMS, build_stream, marvin_stream
 from p07_wakeword.wake_eval import (MAX_FALSE_PER_HOUR, THRESHOLD_GRID, choose_threshold, false_accept_counts, judge,
                                     miss_rates, poisson_interval, stream_scores, triggers_at)
@@ -54,7 +55,10 @@ def run_threshold(args) -> None:
     print_table(["threshold", "false accepts", "per hour", "missed % at 10 dB", ""], rows)
     kv("rule", f"lowest threshold with at most {args.limit:g} false accept per hour, over {hours:.1f} h")
     kv("chosen threshold", f"{threshold:.4f}", "" if kept else "(NO threshold kept the limit; this is the highest tried)")
-    THRESHOLD_FILE.write_text(json.dumps({"threshold": threshold, "kept_limit": kept, "limit_per_hour": args.limit, "dev_hours": hours}))
+    if args.save:
+        THRESHOLD_FILE.write_text(json.dumps({"threshold": threshold, "kept_limit": kept, "limit_per_hour": args.limit, "dev_hours": hours}))
+    else:
+        print("Not saved, so the detector still uses its old threshold. --save makes this one the default.")
 
 
 def scored(name: str, config: DetectorConfig, minutes: float, hour: int, engine: str, fault: str):
@@ -88,6 +92,23 @@ def run_wake(args) -> None:
     print_table(["stream", "hours", "different noise, min", "false accepts", "per hour", "95% interval"], rows)
     if args.save:
         (OUTPUT_DIR / f"wake_{args.save}.json").write_text(json.dumps({"threshold": config.threshold, "streams": results}, indent=1))
+
+
+def run_logs(args) -> None:
+    """The whole path on sound where nobody says the wake word: how many wrong lines end up in the log?"""
+    config, rows = detector_config(args), []
+    wake, commands = Scorer(WAKE_MODEL, args.engine), Scorer(COMMAND_MODEL, args.engine)
+    heading(f"Wrong log lines: wake word, then a command within {COMMAND_WINDOW_S:g} s, threshold {config.threshold:.4f}")
+    for name in args.stream:
+        wakes = lines = hours = 0
+        for hour in range(args.hours if name == "talk" else 1):
+            assistant = Assistant(wake, commands, config, log_path=None)
+            stream = build_stream(name, "test", args.minutes, hour)
+            kinds = [kind for _, kind, _ in assistant.push(stream.x)]
+            wakes, lines, hours = wakes + kinds.count("wake"), lines + kinds.count("log"), hours + stream.hours
+        low, high = poisson_interval(lines, hours)
+        rows.append((name, f"{hours:.2f}", wakes, lines, f"{lines / hours:.2f}", f"{low:.2f} to {high:.2f}"))
+    print_table(["stream", "hours", "false wakes", "wrong log lines", "per hour", "95% interval"], rows)
 
 
 def run_miss(args) -> None:

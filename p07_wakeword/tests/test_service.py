@@ -60,3 +60,29 @@ def test_round_trip_under_100_ms(client):
         client.post("/classify", content=body)
         ms.append((time.perf_counter() - start) * 1e3)
     assert np.percentile(ms[10:], 95) < 100
+
+
+class StubScorer:
+    """Stands in for a trained model, so the HTTP layer is tested on a fresh clone too."""
+
+    def __init__(self, name, engine):
+        pass
+
+    def classify(self, x):
+        return "go", 0.9
+
+    def wake_score(self, x):
+        return 0.1
+
+
+def test_the_route_works_without_trained_models(monkeypatch):
+    """The first Docker run answered 422 to every request. The tests above had been skipped: no models yet."""
+    from fastapi.testclient import TestClient
+    from p07_wakeword import service
+
+    monkeypatch.setattr(service, "Scorer", StubScorer)
+    client = TestClient(service.create_app())
+    assert client.get("/healthz").status_code == 200
+    answer = client.post("/classify", content=wav_bytes())
+    assert answer.status_code == 200 and answer.json()["label"] == "go"
+    assert client.post("/classify", content=b"hello").status_code == 400

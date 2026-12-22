@@ -27,10 +27,13 @@ ALL_RUNS = {
     "fault_scale": ["eval", "--inject", "skew-scale"],
     "fault_norm": ["eval", "--inject", "skew-norm"],
     "fault_rate": ["eval", "--inject", "wrong-rate"],
-    "threshold": ["threshold"],
+    "threshold": ["threshold", "--save"],
     "wake_test": ["wake", "--save", "test"],
     "miss_test": ["miss", "--save", "test"],
     "det": ["det"],
+    "logs": ["logs"],
+    "wake_int8": ["wake", "--stream", "nursery", "talk", "--engine", "int8"],
+    "miss_int8": ["miss", "--engine", "int8"],
     "wake_no_smoothing": ["wake", "--stream", "nursery", "nursery-words", "--inject", "no-smoothing"],
     "miss_no_refractory": ["miss", "--inject", "no-refractory"],
     "wake_half": ["wake", "--threshold", "0.5", "--hours", "1"],
@@ -105,6 +108,7 @@ def add_wake(sub) -> None:
     detector_flags(p)
     p.add_argument("--minutes", type=float, default=60.0, help="length of each development stream")
     p.add_argument("--limit", type=float, default=1.0, help="false accepts allowed per hour")
+    p.add_argument("--save", action="store_true", help="make the chosen threshold the default")
     p = sub.add_parser("wake", help="false accepts per hour on test sound")
     detector_flags(p)
     p.add_argument("--stream", nargs="+", choices=STREAMS, default=list(STREAMS))
@@ -114,6 +118,12 @@ def add_wake(sub) -> None:
     p.add_argument("--engine", choices=ENGINES, default="onnx")
     p.add_argument("--inject", choices=WAKE_FAULTS, default="none")
     p.add_argument("--save", default="", metavar="NAME")
+    p = sub.add_parser("logs", help="wrong log lines per hour when nobody says the wake word")
+    detector_flags(p)
+    p.add_argument("--stream", nargs="+", choices=STREAMS, default=["nursery", "talk"])
+    p.add_argument("--minutes", type=float, default=60.0)
+    p.add_argument("--hours", type=int, default=5, help="hours of the talk stream")
+    p.add_argument("--engine", choices=ENGINES, default="onnx")
     p = sub.add_parser("miss", help="missed wake words, in quiet and over crying")
     detector_flags(p)
     p.add_argument("--engine", choices=ENGINES, default="onnx")
