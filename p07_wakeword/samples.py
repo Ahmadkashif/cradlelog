@@ -52,7 +52,7 @@ def choose() -> dict[str, str]:
         chosen["missed_marvin"] = missed_marvin()
     chosen["fools_the_detector"] = most_like_marvin(wake)
     error = surest_errors(test_probabilities(commands), np.asarray(official_test()[1]), 1)[0]
-    chosen["surest_mistake"] = error["file"].replace("_unknown_/" + error["truth"] + "_", error["truth"] + "/")
+    chosen["surest_mistake"] = error["file"].replace("_unknown_/" + error["truth"] + "_", error["truth"] + "/").replace(".wav.wav", ".wav")
     return chosen
 
 

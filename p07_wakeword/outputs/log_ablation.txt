@@ -1,0 +1,13 @@
+$ ./vl -m p07_wakeword ablation
+
+== Ablation: official 12-class test set, 4,890 clips ==
+run                                  epochs  minutes  validation %  test %  95% interval  test over crying %
+-----------------------------------  ------  -------  ------------  ------  ------------  ------------------
+baseline CNN, all augmentation           10     13.7         83.97   82.58  81.5 to 83.6               47.01
+DS-CNN, none                             10     68.6         94.82   95.07  94.4 to 95.6               69.75
+DS-CNN, shift + noise                    10     69.4         94.28   94.23  93.5 to 94.9               75.95
+DS-CNN, shift + noise + SpecAugment      10     69.4         92.26   91.60  90.8 to 92.3               69.81
+Over crying: the 4,482 test clips that hold a word, with ESC-50 crying or laughing 5 dB below the word.
+Minutes are wall time while four networks trained side by side on a shared machine, not a clean timing.
+Published, not reproduced here: 88.2% (Warden 2018), 95.4% (DS-CNN, Hello Edge 2017).
+plot: p07_wakeword/outputs/ablation_curves.png

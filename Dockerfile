@@ -15,7 +15,7 @@ WORKDIR /app
 COPY --from=toneline p01_phoneline/*.py p01_phoneline/
 COPY --from=burnprint p02_features/*.py p02_features/
 COPY p07_wakeword/*.py p07_wakeword/
-COPY --from=models commands_all/meta.json commands_all/model.onnx commands_all/model.int8.onnx data/p07_wakeword/models/commands_all/
+COPY --from=models commands_shift-noise/meta.json commands_shift-noise/model.onnx commands_shift-noise/model.int8.onnx data/p07_wakeword/models/commands_shift-noise/
 COPY --from=models wake/meta.json wake/model.onnx wake/model.int8.onnx data/p07_wakeword/models/wake/
 
 RUN useradd --no-create-home app && mkdir -p p07_wakeword/outputs && chown app p07_wakeword/outputs

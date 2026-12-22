@@ -20,6 +20,7 @@ WAKE_FAULTS = ("none", "skew-scale", "skew-norm", "no-refractory", "no-smoothing
 # every command the report and the deck quote; `all --only PREFIX` reruns some and saves the text
 ALL_RUNS = {
     "models": ["models"],
+    "choose": ["choose"],
     "ablation": ["ablation"],
     "eval": ["eval", "--per-class"],
     "errors": ["errors"],
@@ -37,8 +38,8 @@ ALL_RUNS = {
     "wake_skew_norm": ["wake", "--stream", "nursery", "nursery-words", "--inject", "skew-norm"],
     "miss_skew_scale": ["miss", "--inject", "skew-scale"],
     "export": ["export"],
-    "export_bad_calibration": ["export", "--model", "commands_all", "--inject", "bad-calibration"],
-    "export_dynamic": ["export", "--model", "commands_all", "--method", "dynamic"],
+    "export_bad_calibration": ["export", "--model", "commands_shift-noise", "--inject", "bad-calibration"],
+    "export_dynamic": ["export", "--model", "commands_shift-noise", "--method", "dynamic"],
     "latency": ["latency", "--save"],
     "roundtrip": ["roundtrip"],
     "enroll": ["enroll", "--word", "sheila", "--simulate", "30"],
@@ -85,14 +86,16 @@ def add_training(sub) -> None:
     p.add_argument("--epochs", type=int, default=10)
     p.add_argument("--minutes", type=float, default=18.0, help="pause before this; run again to carry on")
     p.add_argument("--threads", type=int, default=2, help="for each network")
+    p = sub.add_parser("choose", help="pick the command model on validation sound")
+    p.add_argument("--threads", type=int, default=8)
     sub.add_parser("ablation", help="compare the four 12-class runs on the test set")
     p = sub.add_parser("eval", help="accuracy, per class, confusion matrix")
-    p.add_argument("--model", default="commands_all")
+    p.add_argument("--model", default="commands_shift-noise")
     p.add_argument("--engine", choices=ENGINES, default="torch")
     p.add_argument("--per-class", action="store_true")
     p.add_argument("--inject", choices=EVAL_FAULTS, default="none")
     p = sub.add_parser("errors", help="the surest mistakes, to listen to")
-    p.add_argument("--model", default="commands_all")
+    p.add_argument("--model", default="commands_shift-noise")
     p.add_argument("--count", type=int, default=10)
     p.add_argument("--play", action="store_true")
 

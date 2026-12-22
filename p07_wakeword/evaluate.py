@@ -14,11 +14,15 @@ from functools import lru_cache
 import numpy as np
 
 from p01_phoneline.io import read_wav
-from p07_wakeword import COMMAND_LABELS
-from p07_wakeword.data import official_test
+from p07_wakeword import COMMAND_LABELS, SEED, SILENCE, WINDOW_SAMPLES
+from p07_wakeword.augment import mix_at_snr
+from p07_wakeword.cache import VAL_SEED
+from p07_wakeword.data import command_items, nursery_clips, official_test, read_speech
 from p07_wakeword.faults import feature_fault, read_at_wrong_rate
 from p07_wakeword.frontend import features_db, fit_window
 from p07_wakeword.runtime import Scorer, softmax
+
+CRYING_SNR_DB = 5.0
 
 
 @lru_cache(maxsize=4)
@@ -30,6 +34,32 @@ def test_pictures(fault: str = "none") -> np.ndarray:
         x = read_at_wrong_rate(x) if fault == "wrong-rate" else x
         pictures.append(features_db(x, feature_fault(fault)))
     return np.stack(pictures)
+
+
+# [S11] the same clips with a crying baby 5 dB below the word
+@lru_cache(maxsize=4)
+def crying_set(split: str, snr_db: float = CRYING_SNR_DB) -> tuple[np.ndarray, np.ndarray]:
+    """Pictures and labels of the ten commands and unknown words over nursery sound.
+
+    "val" uses validation clips and ESC-50 folds 1-2, so it may be used to choose
+    a model. "test" uses the published test clips and folds 3-5.
+    """
+    if split == "val":
+        names, labels = command_items("val", VAL_SEED)
+        clips = [(read_speech(n), c) for n, c in zip(names, labels) if n]
+    else:
+        clips = [(read_wav(f)[0], c) for f, c in zip(*official_test()) if c != COMMAND_LABELS.index(SILENCE)]
+    babies, rng = [c for c in nursery_clips("dev" if split == "val" else "test") if len(c) >= WINDOW_SAMPLES], np.random.default_rng(SEED)
+    pictures = []
+    for x, _ in clips:
+        baby = babies[rng.integers(len(babies))]
+        start = rng.integers(len(baby) - WINDOW_SAMPLES + 1)
+        pictures.append(features_db(mix_at_snr(fit_window(x), baby[start:start + WINDOW_SAMPLES], snr_db)))
+    return np.stack(pictures), np.array([c for _, c in clips])
+
+
+def top1(scorer: Scorer, pictures: np.ndarray, labels: np.ndarray) -> float:
+    return float((scorer.from_db(pictures).argmax(1) == labels).mean())
 
 
 def test_probabilities(scorer: Scorer, fault: str = "none") -> np.ndarray:

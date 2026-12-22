@@ -27,7 +27,7 @@ VERSIONS = ("clean", "shift-noise")
 WORKERS = 8
 CHUNK = 256
 VAL_SEED = 10_000
-COPIES = {"commands": 6, "wake": 4}       # epochs reuse copies in turn: 6 copies serve 12 epochs twice
+COPIES = {"commands": 6, "wake": 4}       # epochs reuse copies in turn: 6 copies serve 10 epochs
 ITEMS = {"commands": datasets.command_items, "wake": datasets.wake_items}
 
 

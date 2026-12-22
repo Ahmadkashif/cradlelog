@@ -1,0 +1,9 @@
+$ ./vl -m p07_wakeword models
+
+== Network sizes, width 64, input 40 bands x 51 frames ==
+model  parameters  M multiply-adds  sees bands  sees ms
+-----  ----------  ---------------  ----------  -------
+cnn    24,188                  4.8          18      360
+dscnn  23,180                 10.6          20      520
+one 3 x 3 layer, 64 to 64 channels, ordinary       36,864 weights
+the same layer, depthwise separable                4,672 weights (7.9x fewer)

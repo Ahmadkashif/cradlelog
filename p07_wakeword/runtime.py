@@ -17,7 +17,7 @@ from p07_wakeword.frontend import Normalizer, features_db, model_input
 
 ENGINES = ("torch", "onnx", "int8")
 FILES = {"torch": "model.pt", "onnx": "model.onnx", "int8": "model.int8.onnx"}
-COMMAND_MODEL, WAKE_MODEL = "commands_all", "wake"
+COMMAND_MODEL, WAKE_MODEL = "commands_shift-noise", "wake"      # the command model won `choose`
 WORKERS = 8
 
 

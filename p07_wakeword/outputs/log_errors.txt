@@ -1,0 +1,15 @@
+$ ./vl -m p07_wakeword errors
+
+== The 10 surest mistakes of commands_shift-noise ==
+#   said   heard as  confidence  clip                                       what I hear
+--  -----  --------  ----------  -----------------------------------------  ---------------------
+ 1  go     no             0.996  go/893705bb_nohash_5.wav                   (not yet listened to)
+ 2  go     no             0.996  go/893705bb_nohash_7.wav                   (not yet listened to)
+ 3  up     stop           0.994  up/c7dc7278_nohash_3.wav                   (not yet listened to)
+ 4  left   unknown        0.991  left/a4383927_nohash_1.wav                 (not yet listened to)
+ 5  learn  down           0.988  _unknown_/learn_ca4d5368_nohash_0.wav.wav  (not yet listened to)
+ 6  right  unknown        0.981  right/3d86b69a_nohash_2.wav                (not yet listened to)
+ 7  left   up             0.981  left/837a0f64_nohash_2.wav                 (not yet listened to)
+ 8  house  yes            0.980  _unknown_/house_84d1e469_nohash_0.wav.wav  (not yet listened to)
+ 9  five   on             0.980  _unknown_/five_fb7eb481_nohash_0.wav.wav   (not yet listened to)
+10  right  left           0.980  right/a7216980_nohash_1.wav                (not yet listened to)

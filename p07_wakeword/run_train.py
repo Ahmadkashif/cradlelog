@@ -1,4 +1,4 @@
-"""CLI handlers: cache, models, train, ablation-train, ablation, eval, errors.
+"""CLI handlers: cache, models, train, ablation-train, choose, ablation, eval, errors.
 
 What it is: each handler runs one experiment from the training half of the
 project and prints its table. The maths lives in the library files.
@@ -6,6 +6,7 @@ project and prints its table. The maths lives in the library files.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 
@@ -15,12 +16,14 @@ from p01_phoneline import player
 from p02_features.console import heading, kv, print_table, short_path
 from p07_wakeword import COMMAND_LABELS, LABELS, MODEL_DIR, OUTPUT_DIR, SEED, cache, plots
 from p07_wakeword.data import OFFICIAL_TEST_DIR, official_test
-from p07_wakeword.evaluate import (confusion_matrix, per_class, surest_errors, test_probabilities,
-                                   wilson_interval)
+from p07_wakeword.evaluate import (CRYING_SNR_DB, confusion_matrix, crying_set, per_class, surest_errors,
+                                   test_probabilities, top1, wilson_interval)
 from p07_wakeword.models import MODELS, build_model, count_multiplies, count_parameters, receptive_field
 from p07_wakeword.runtime import Scorer
 from p07_wakeword.train import TrainConfig, train
 
+# Keep freed memory for the next step. Without this, every step asks the system for the same big blocks again.
+KEEP_MEMORY = {"MALLOC_MMAP_THRESHOLD_": "1000000000", "MALLOC_TRIM_THRESHOLD_": "4000000000"}
 ABLATION = {"commands_cnn": "baseline CNN, all augmentation", "commands_none": "DS-CNN, none",
             "commands_shift-noise": "DS-CNN, shift + noise", "commands_all": "DS-CNN, shift + noise + SpecAugment"}
 
@@ -60,12 +63,13 @@ def run_ablation_train(args) -> None:
     Two threads each beats eight threads one after another: this small network
     spends about twice the CPU time per clip when it is split over eight cores.
     """
-    heading(f"Training {len(ABLATION)} networks at once, {args.threads} threads each, {args.epochs} epochs")
+    heading(f"Training side by side, {args.threads} threads each, {args.epochs} epochs")
     runs = {"commands_cnn": ["--model", "cnn"], "commands_none": ["--augment", "none"],
             "commands_shift-noise": ["--augment", "shift-noise"], "commands_all": []}
     todo = [name for name in runs if not finished(name, args.epochs)]
     jobs = [subprocess.Popen([sys.executable, "-u", "-m", "p07_wakeword", "train", "--name", name, *runs[name],
-                              "--epochs", str(args.epochs), "--minutes", str(args.minutes), "--threads", str(args.threads)])
+                              "--epochs", str(args.epochs), "--minutes", str(args.minutes), "--threads", str(args.threads)],
+                             env={**os.environ, **KEEP_MEMORY})
             for name in todo]
     if any([job.wait() for job in jobs]):
         raise RuntimeError("a training run failed, see above")
@@ -74,6 +78,18 @@ def run_ablation_train(args) -> None:
 def finished(name: str, epochs: int) -> bool:
     file = OUTPUT_DIR / f"history_{name}.json"
     return file.exists() and json.loads(file.read_text())["config"]["epochs"] == epochs
+
+
+def run_choose(args) -> None:
+    """Pick the 12-class model on validation sound only. The rule: best average of clean and crying."""
+    heading(f"Choosing the command model on validation clips, clean and with crying {CRYING_SNR_DB:.0f} dB below the word")
+    rows = []
+    for name, label in ABLATION.items():
+        scorer = Scorer(name, "torch", args.threads)
+        clean, crying = (100 * top1(scorer, *data) for data in (cache.load_validation("commands"), crying_set("val")))
+        rows.append((name, label, f"{clean:.2f}", f"{crying:.2f}", f"{(clean + crying) / 2:.2f}"))
+    print_table(["model", "training", "clean %", "over crying %", "average %"], rows)
+    print(f"best average: {max(rows, key=lambda r: float(r[4]))[0]}")
 
 
 def run_ablation(args) -> None:
@@ -86,9 +102,12 @@ def run_ablation(args) -> None:
         low, high = wilson_interval(right, len(truth))
         history = json.loads((OUTPUT_DIR / f"history_{name}.json").read_text())["history"]
         curves[label] = history
+        crying = 100 * top1(Scorer(name, "torch", 8), *crying_set("test"))
         rows.append((label, len(history), f"{history[-1]['minutes']:.1f}", f"{100 * max(h['val'] for h in history):.2f}",
-                     f"{100 * right / len(truth):.2f}", f"{100 * low:.1f} to {100 * high:.1f}"))
-    print_table(["run", "epochs", "minutes", "validation %", "test %", "95% interval"], rows)
+                     f"{100 * right / len(truth):.2f}", f"{100 * low:.1f} to {100 * high:.1f}", f"{crying:.2f}"))
+    print_table(["run", "epochs", "minutes", "validation %", "test %", "95% interval", "test over crying %"], rows)
+    print(f"Over crying: the 4,482 test clips that hold a word, with ESC-50 crying or laughing {CRYING_SNR_DB:.0f} dB below the word.")
+    print("Minutes are wall time while four networks trained side by side on a shared machine, not a clean timing.")
     print("Published, not reproduced here: 88.2% (Warden 2018), 95.4% (DS-CNN, Hello Edge 2017).")
     print(f"plot: {short_path(plots.histories(curves))}")
 
