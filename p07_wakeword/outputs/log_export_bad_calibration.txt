@@ -1,0 +1,8 @@
+$ ./vl -m p07_wakeword export --model commands_shift-noise --inject bad-calibration
+
+== Export commands_shift-noise: static int8, per channel True, 7-bit weights True, fault: bad-calibration ==
+engine  file kB  largest logit gap  test top-1 %
+------  -------  -----------------  ------------
+torch       113                  -         94.23
+onnx         95           0.000019         94.23
+trial        51          32.765965         94.25

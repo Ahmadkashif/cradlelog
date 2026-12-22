@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from p07_wakeword.data import split_files
-from p07_wakeword.streams import build_stream, marvin_stream
+from p07_wakeword.streams import PEAK, build_stream, marvin_stream
 from p07_wakeword.wake_eval import choose_threshold, judge, poisson_interval
 
 
@@ -42,6 +42,19 @@ def test_streams_repeat_and_never_say_the_wake_word(speech, name):
 def test_marvin_stream_holds_every_test_clip_once(speech):
     stream = marvin_stream("test", None)
     assert sorted(n for _, n in stream.words) == sorted(split_files()["test"]["marvin"])
+
+
+def test_words_in_the_miss_test_do_not_clip_and_reach_the_asked_level(speech):
+    """The first version raised the word over a loud baby and clipped 83% of the words at 20 dB."""
+    for snr_db in (20.0, 10.0, 0.0):
+        noisy = marvin_stream("test", snr_db)
+        clipped = sum(np.mean(np.abs(noisy.x[int(t * 16_000):][:16_000]) >= PEAK) > 0.001 for t, _ in noisy.words)
+        assert clipped <= 0.02 * len(noisy.words)
+    noisy, levels = marvin_stream("test", 20.0), []
+    for t, _ in noisy.words[:50]:
+        at = int(round(t * 16_000))
+        levels.append(20 * np.log10(np.sqrt(np.mean(noisy.x[at:at + 16_000] ** 2))))
+    assert abs(np.median(levels) - -25.0) < 0.3
 
 
 def test_talk_hours_do_not_repeat(speech):

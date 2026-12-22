@@ -33,6 +33,9 @@ NURSERY_GAP_S = (1.5, 5.0)               # clips are up to 5 s long, so they oft
 WORD_GAP_S = (0.5, 3.0)
 WORD_SNR_DB = (0.0, 20.0)
 QUIET_WORD_DBFS = -35.0
+LOUDEST_WORD_DBFS = -22.0                # louder than this and speech peaks start to clip
+MARVIN_DBFS = -25.0                      # in the miss test the word stays put and the crying is turned up or down
+MAX_BED_GAIN = 10.0                      # never turn a near-silent stretch of the bed up by more than 20 dB
 MARVIN_GAP_S = 3.0
 FADE_SAMPLES = 160                       # 10 ms, so a join does not click
 PEAK = 0.95
@@ -93,13 +96,15 @@ def house_bed(n: int, part: str, rng: np.random.Generator) -> tuple[np.ndarray, 
     return x, sum(map(len, pool.values())) / RATE_HZ / 60
 
 
-def place_word(x: np.ndarray, name: str, start: int, snr_db: float | None) -> None:
-    """Add a word so it sits snr_db above the sound already there (None: a normal level in a quiet room)."""
+def place_word(x: np.ndarray, name: str, start: int, snr_db: float) -> None:
+    """Add a word snr_db above the sound already there, but between a quiet and a normal speaking level."""
+    level = rms(x[start:start + WINDOW_SAMPLES]) * 10 ** (snr_db / 20)
+    say(x, name, start, float(np.clip(level, amplitude(QUIET_WORD_DBFS), amplitude(LOUDEST_WORD_DBFS))))
+
+
+def say(x: np.ndarray, name: str, start: int, level: float) -> None:
     word = fit_window(read_speech(name))
-    target = amplitude(QUIET_WORD_DBFS)
-    if snr_db is not None:
-        target = max(target, rms(x[start:start + WINDOW_SAMPLES]) * 10 ** (snr_db / 20))
-    add(x, faded(word * target / max(rms(word), 1e-6)), start)
+    add(x, faded(word * level / max(rms(word), 1e-6)), start)
 
 
 def add_other_words(x: np.ndarray, part: str, rng: np.random.Generator) -> list[tuple[float, str]]:
@@ -147,7 +152,11 @@ def talk_stream(n: int, hour: int) -> Stream:
 
 
 def marvin_stream(part: str, snr_db: float | None) -> Stream:
-    """Every 'marvin' of the split, 3 s apart, in a quiet room (None) or over nursery noise."""
+    """Every 'marvin' of the split, 3 s apart, in a quiet room (None) or snr_db above nursery noise.
+
+    The word always has the same level. The noise around it is scaled instead,
+    because raising the word over a loud baby would clip it.
+    """
     rng = np.random.default_rng([STREAM_SEEDS[part], 50])
     names = split_files()[SPLIT_FOR[part]][WAKE_WORD]
     step = WINDOW_SAMPLES + int(MARVIN_GAP_S * RATE_HZ)
@@ -156,6 +165,10 @@ def marvin_stream(part: str, snr_db: float | None) -> Stream:
     words = []
     for i, name in enumerate(names):
         start = RATE_HZ + i * step + int(rng.integers(0, RATE_HZ // 10))      # not aligned with the 100 ms steps
-        place_word(x, name, start, snr_db)
+        if snr_db is not None:
+            slot = slice(i * step, (i + 1) * step)
+            under = rms(x[start:start + WINDOW_SAMPLES])
+            x[slot] = faded(x[slot] * min(amplitude(MARVIN_DBFS - snr_db) / under, MAX_BED_GAIN))
+        say(x, name, start, amplitude(MARVIN_DBFS))
         words.append((start / RATE_HZ, name))
     return Stream("marvin", limited(x), unique, words)

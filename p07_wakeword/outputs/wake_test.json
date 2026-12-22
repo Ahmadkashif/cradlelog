@@ -1,0 +1,43 @@
+{
+ "threshold": 0.9975273768433653,
+ "streams": {
+  "nursery": {
+   "hours": 1.0,
+   "false_accepts": 1,
+   "per_hour": 1.0,
+   "low": 0.025317807984289897,
+   "high": 5.571643390938898,
+   "unique_minutes": 3.677175,
+   "blamed": []
+  },
+  "nursery-words": {
+   "hours": 1.0,
+   "false_accepts": 0,
+   "per_hour": 0.0,
+   "low": 0.0,
+   "high": 3.6888794541139354,
+   "unique_minutes": 3.677175,
+   "blamed": []
+  },
+  "household": {
+   "hours": 1.0,
+   "false_accepts": 1,
+   "per_hour": 1.0,
+   "low": 0.025317807984289897,
+   "high": 5.571643390938898,
+   "unique_minutes": 1.3313291666666667,
+   "blamed": [
+    "bird"
+   ]
+  },
+  "talk": {
+   "hours": 5.0,
+   "false_accepts": 155,
+   "per_hour": 31.0,
+   "low": 26.31183043195575,
+   "high": 36.28258149611109,
+   "unique_minutes": 300.0,
+   "blamed": []
+  }
+ }
+}
