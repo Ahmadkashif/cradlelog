@@ -1,0 +1,7 @@
+........................................................................ [ 82%]
+...............                                                          [100%]
+============================= slowest 3 durations ==============================
+96.64s call     p07_wakeword/tests/test_models.py::test_memorizes_one_batch[dscnn]
+33.50s call     p07_wakeword/tests/test_models.py::test_memorizes_one_batch[cnn]
+24.20s setup    p07_wakeword/tests/test_trained.py::test_beats_the_paper_baseline
+87 passed in 176.77s (0:02:56)

@@ -1,0 +1,7 @@
+$ ./vl -m p07_wakeword wake --stream nursery talk --engine int8
+
+== False accepts on test sound, threshold 0.9975, fault: none ==
+stream   hours  different noise, min  false accepts  per hour  95% interval
+-------  -----  --------------------  -------------  --------  --------------
+nursery   1.00                   3.7              1      1.00  0.03 to 5.57
+talk      5.00                 300.0            136     27.20  22.82 to 32.17

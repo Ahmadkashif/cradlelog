@@ -1,0 +1,7 @@
+$ ./vl -m p07_wakeword enroll --word sheila --simulate 30
+
+== A new wake word 'sheila' from SIMULATED with 30 Speech Commands clips ==
+clips used for training                            30
+held-back clips detected                           79 of 212 (37.3 %)
+other test words that set it off                   1.05 %
+The wake model already heard this word as a negative, and the clips come from many speakers. 'bottle' itself: not measured.

@@ -1,0 +1,20 @@
+$ ./vl -m p07_wakeword threshold --save
+
+== Choosing the threshold on development sound (ESC-50 folds 1-2, validation words) ==
+threshold  false accepts  per hour  missed % at 10 dB
+---------  -------------  --------  -----------------  ---------
+   0.0025           6661    3330.5                0.0
+   0.0110           5694    2847.0                0.0
+   0.0474           3815    1907.5                0.0
+   0.1824           1865     932.5                2.1
+   0.5000            639     319.5                4.6
+   0.8176            148      74.0                7.2
+   0.9526             32      16.0               13.3
+   0.9890              5       2.5               15.9
+   0.9975              1       0.5               19.5  <- chosen
+   0.9994              0       0.0               29.2
+   0.9999              0       0.0               37.4
+   1.0000              0       0.0               53.3
+   1.0000              0       0.0               67.7
+rule                                               lowest threshold with at most 1 false accept per hour, over 2.0 h
+chosen threshold                                   0.9975

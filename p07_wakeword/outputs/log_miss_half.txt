@@ -1,0 +1,10 @@
+$ ./vl -m p07_wakeword miss --threshold 0.5
+
+== Missed 'marvin', 195 test clips from 150 speakers, threshold 0.5000, fault: none ==
+sound               heard  missed  missed %  median s to trigger  extra triggers
+------------------  -----  ------  --------  -------------------  --------------
+quiet room            187       8       4.1                 0.60              42
+20 dB over nursery    190       5       2.6                 0.57              97
+10 dB over nursery    190       5       2.6                 0.60             101
+0 dB over nursery     180      15       7.7                 0.67              77
+Seconds count from the start of the 1 s clip. Extra triggers: second fires on one word, or fires between words.

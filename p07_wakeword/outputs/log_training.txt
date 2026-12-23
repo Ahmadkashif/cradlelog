@@ -1,0 +1,137 @@
+$ ./vl -m p07_wakeword ablation-train --epochs 10      (paused and continued over several sessions)
+
+== Training 4 networks at once, 2 threads each, 10 epochs ==
+
+== Training commands_all ==
+
+== Training commands_none ==
+
+== Training commands_cnn ==
+
+== Training commands_shift-noise ==
+commands_all: 23,180 parameters, 10.6 M multiply-adds
+commands_cnn: 24,188 parameters, 4.8 M multiply-adds
+commands_none: 23,180 parameters, 10.6 M multiply-adds
+commands_shift-noise: 23,180 parameters, 10.6 M multiply-adds
+commands_cnn         epoch  1/10  loss 2.421  validation 29.64%    3.1 min
+commands_cnn         epoch  2/10  loss 2.094  validation 30.84%    5.3 min
+commands_cnn         epoch  3/10  loss 1.703  validation 64.69%    7.4 min
+commands_none        epoch  1/10  loss 1.844  validation 66.73%    8.6 min
+commands_none: paused after epoch 1. Run the same command to carry on.
+commands_all         epoch  1/10  loss 2.356  validation 41.08%    9.0 min
+commands_all: paused after epoch 1. Run the same command to carry on.
+commands_shift-noise epoch  1/10  loss 2.046  validation 65.23%    9.1 min
+commands_shift-noise: paused after epoch 1. Run the same command to carry on.
+commands_cnn         epoch  4/10  loss 1.460  validation 64.21%    9.3 min
+commands_cnn         epoch  5/10  loss 1.303  validation 73.06%   10.0 min
+commands_cnn         epoch  6/10  loss 1.219  validation 80.76%   10.7 min
+commands_cnn         epoch  7/10  loss 1.158  validation 82.56%   11.5 min
+commands_cnn         epoch  8/10  loss 1.107  validation 83.34%   12.3 min
+commands_cnn         epoch  9/10  loss 1.074  validation 83.93%   13.2 min
+commands_cnn         epoch 10/10  loss 1.072  validation 83.97%   13.7 min
+commands_cnn: kept the best epoch, validation 83.97%
+
+== Training 4 networks at once, 2 threads each, 10 epochs ==
+
+== Training commands_all ==
+
+== Training commands_none ==
+
+== Training commands_shift-noise ==
+commands_shift-noise: 23,180 parameters, 10.6 M multiply-adds
+commands_all: 23,180 parameters, 10.6 M multiply-adds
+commands_none: 23,180 parameters, 10.6 M multiply-adds
+commands_shift-noise: carrying on after epoch 1
+commands_all: carrying on after epoch 1
+commands_none: carrying on after epoch 1
+commands_none        epoch  2/10  loss 0.496  validation 82.98%   16.1 min
+commands_all         epoch  2/10  loss 1.460  validation 71.91%   16.7 min
+commands_shift-noise epoch  2/10  loss 0.687  validation 81.72%   16.9 min
+commands_none        epoch  3/10  loss 0.290  validation 85.96%   22.3 min
+commands_none: paused after epoch 3. Run the same command to carry on.
+commands_shift-noise epoch  3/10  loss 0.442  validation 89.35%   23.0 min
+commands_shift-noise: paused after epoch 3. Run the same command to carry on.
+commands_all         epoch  3/10  loss 1.049  validation 83.93%   22.9 min
+commands_all: paused after epoch 3. Run the same command to carry on.
+
+== Training side by side, 2 threads each, 10 epochs ==
+
+== Training commands_none ==
+
+== Training commands_shift-noise ==
+
+== Training commands_all ==
+commands_shift-noise: 23,180 parameters, 10.6 M multiply-adds
+commands_none: 23,180 parameters, 10.6 M multiply-adds
+commands_all: 23,180 parameters, 10.6 M multiply-adds
+commands_shift-noise: carrying on after epoch 3
+commands_none: carrying on after epoch 3
+commands_all: carrying on after epoch 3
+commands_shift-noise epoch  4/10  loss 0.384  validation 91.33%   29.5 min
+commands_none        epoch  4/10  loss 0.234  validation 91.65%   28.9 min
+commands_all         epoch  4/10  loss 0.919  validation 87.49%   29.5 min
+commands_shift-noise epoch  5/10  loss 0.341  validation 91.60%   36.1 min
+commands_all         epoch  5/10  loss 0.836  validation 89.94%   36.1 min
+commands_none        epoch  5/10  loss 0.192  validation 93.54%   35.4 min
+commands_shift-noise epoch  6/10  loss 0.315  validation 92.84%   41.9 min
+commands_shift-noise: paused after epoch 6. Run the same command to carry on.
+commands_all         epoch  6/10  loss 0.789  validation 90.73%   41.9 min
+commands_all: paused after epoch 6. Run the same command to carry on.
+commands_none        epoch  6/10  loss 0.170  validation 93.52%   41.3 min
+commands_none: paused after epoch 6. Run the same command to carry on.
+
+== Training side by side, 2 threads each, 10 epochs ==
+
+== Training commands_none ==
+
+== Training commands_shift-noise ==
+
+== Training commands_all ==
+commands_none: 23,180 parameters, 10.6 M multiply-adds
+commands_shift-noise: 23,180 parameters, 10.6 M multiply-adds
+commands_all: 23,180 parameters, 10.6 M multiply-adds
+commands_none: carrying on after epoch 6
+commands_all: carrying on after epoch 6
+commands_shift-noise: carrying on after epoch 6
+commands_none        epoch  7/10  loss 0.142  validation 94.15%   49.3 min
+commands_shift-noise epoch  7/10  loss 0.288  validation 93.97%   49.9 min
+commands_all         epoch  7/10  loss 0.749  validation 91.54%   49.9 min
+commands_none        epoch  8/10  loss 0.123  validation 94.55%   55.7 min
+commands_none: paused after epoch 8. Run the same command to carry on.
+commands_all         epoch  8/10  loss 0.714  validation 92.03%   56.4 min
+commands_all: paused after epoch 8. Run the same command to carry on.
+commands_shift-noise epoch  8/10  loss 0.270  validation 93.83%   56.5 min
+commands_shift-noise: paused after epoch 8. Run the same command to carry on.
+
+== Training side by side, 2 threads each, 10 epochs ==
+
+== Training commands_shift-noise ==
+
+== Training commands_all ==
+
+== Training commands_none ==
+commands_none: 23,180 parameters, 10.6 M multiply-adds
+commands_all: 23,180 parameters, 10.6 M multiply-adds
+commands_shift-noise: 23,180 parameters, 10.6 M multiply-adds
+commands_none: carrying on after epoch 8
+commands_shift-noise: carrying on after epoch 8
+commands_all: carrying on after epoch 8
+commands_all         epoch  9/10  loss 0.692  validation 92.26%   63.2 min
+commands_none        epoch  9/10  loss 0.105  validation 94.82%   62.5 min
+commands_shift-noise epoch  9/10  loss 0.251  validation 94.28%   63.2 min
+commands_none        epoch 10/10  loss 0.099  validation 94.73%   68.6 min
+commands_none: kept the best epoch, validation 94.82%
+commands_shift-noise epoch 10/10  loss 0.244  validation 94.22%   69.4 min
+commands_shift-noise: kept the best epoch, validation 94.28%
+commands_all         epoch 10/10  loss 0.688  validation 92.23%   69.4 min
+commands_all: kept the best epoch, validation 92.26%
+$ ./vl -m p07_wakeword train --task wake --augment shift-noise --init commands_shift-noise --epochs 5 --lr 2e-3 --minutes 21
+
+== Training wake ==
+wake: 22,530 parameters, 10.6 M multiply-adds
+wake                 epoch  1/5  loss 0.169  validation 94.53%    3.3 min
+wake                 epoch  2/5  loss 0.042  validation 95.78%    6.4 min
+wake                 epoch  3/5  loss 0.030  validation 96.28%    9.1 min
+wake                 epoch  4/5  loss 0.028  validation 95.79%   12.2 min
+wake                 epoch  5/5  loss 0.022  validation 96.04%   15.5 min
+wake: kept the best epoch, validation 96.28%

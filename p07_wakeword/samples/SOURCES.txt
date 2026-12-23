@@ -1,0 +1,7 @@
+file | source clip | wake score | 12-class answer | confidence
+marvin.wav | marvin/e71b4ce6_nohash_0.wav | 0.9999 | unknown | 0.987
+go.wav | go/9d171fee_nohash_0.wav | 0.0001 | go | 0.985
+down.wav | down/bb05582b_nohash_3.wav | 0.0000 | down | 0.996
+missed_marvin.wav | marvin/0b57a6ed_nohash_0.wav | 0.9321 | no | 0.912
+fools_the_detector.wav | follow/18f8afd5_nohash_0.wav | 0.7264 | go | 0.862
+surest_mistake.wav | go/893705bb_nohash_5.wav | 0.0001 | no | 0.996

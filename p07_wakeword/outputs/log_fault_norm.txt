@@ -1,0 +1,6 @@
+$ ./vl -m p07_wakeword eval --inject skew-norm
+
+== commands_shift-noise (torch) on the official test set, fault: skew-norm ==
+top-1 accuracy                                     14.97 % (95% interval 14.0 to 16.0)
+most common mix-ups: left heard as yes (349), right heard as yes (341), unknown heard as yes (319), no heard as yes (307), off heard as yes (292)
+plot: p07_wakeword/outputs/confusion_commands_shift-noise_skew-norm.png

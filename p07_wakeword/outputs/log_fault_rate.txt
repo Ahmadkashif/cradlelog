@@ -1,0 +1,6 @@
+$ ./vl -m p07_wakeword eval --inject wrong-rate
+
+== commands_shift-noise (torch) on the official test set, fault: wrong-rate ==
+top-1 accuracy                                     12.80 % (95% interval 11.9 to 13.8)
+most common mix-ups: on heard as silence (190), up heard as silence (186), unknown heard as silence (184), down heard as silence (173), no heard as silence (170)
+plot: p07_wakeword/outputs/confusion_commands_shift-noise_wrong-rate.png

@@ -1,0 +1,7 @@
+$ ./vl -m p07_wakeword roundtrip
+
+== HTTP round trip on this machine, 200 requests, load average 21.8 ==
+one answer                                         200 {"label": "go", "probability": 0.9765, "wake_probability": 0.0, "milliseconds": 3.16}
+p50                                                2.1 ms
+p95                                                5.5 ms (target under 100)
+cores 0-7 busy just before the timing: 100 %, just after: 100 % (busy07.sh; other jobs were running)

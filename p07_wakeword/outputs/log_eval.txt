@@ -1,0 +1,21 @@
+$ ./vl -m p07_wakeword eval --per-class
+
+== commands_shift-noise (torch) on the official test set, fault: none ==
+top-1 accuracy                                     94.23 % (95% interval 93.5 to 94.9)
+class      clips  precision %  recall %  F1 %
+---------  -----  -----------  --------  ----
+yes          419         99.0      97.9  98.4
+no           405         93.1      93.3  93.2
+up           425         91.8      94.4  93.0
+down         406         92.6      92.6  92.6
+left         412         95.2      96.4  95.8
+right        396         97.7      94.7  96.2
+on           396         93.7      93.4  93.6
+off          402         94.9      92.5  93.7
+stop         411         97.8      98.8  98.3
+go           402         91.5      91.0  91.3
+_unknown_    408         85.8      85.8  85.8
+_silence_    408         97.8      99.8  98.8
+macro F1                                           94.22 %
+most common mix-ups: off heard as up (14), go heard as down (14), no heard as go (13), right heard as unknown (12), unknown heard as on (12)
+plot: p07_wakeword/outputs/confusion_commands_shift-noise.png

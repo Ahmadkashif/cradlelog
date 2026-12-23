@@ -1,0 +1,10 @@
+$ ./vl -m p07_wakeword choose
+
+== Choosing the command model on validation clips, clean and with crying 5 dB below the word ==
+model                 training                             clean %  over crying %  average %
+--------------------  -----------------------------------  -------  -------------  ---------
+commands_cnn          baseline CNN, all augmentation         83.97          55.02      69.50
+commands_none         DS-CNN, none                           94.82          73.29      84.06
+commands_shift-noise  DS-CNN, shift + noise                  94.28          80.70      87.49
+commands_all          DS-CNN, shift + noise + SpecAugment    92.26          74.83      83.55
+best average: commands_shift-noise

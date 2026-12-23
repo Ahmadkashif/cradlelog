@@ -1,0 +1,15 @@
+$ ./vl -m p07_wakeword export
+
+== Export commands_shift-noise: static int8, per channel True, 7-bit weights True, fault: none ==
+engine  file kB  largest logit gap  same answer %  test top-1 %
+------  -------  -----------------  -------------  ------------
+torch       113                  -              -         94.23
+onnx         95           0.000019         100.00         94.23
+int8         51           7.318727          99.04         94.29
+
+== Export wake: static int8, per channel True, 7-bit weights True, fault: none ==
+engine  file kB  largest logit gap  same answer %  test top-1 %
+------  -------  -----------------  -------------  ------------
+torch       110                  -              -             -
+onnx         92           0.000008         100.00             -
+int8         50           2.238375          99.98             -

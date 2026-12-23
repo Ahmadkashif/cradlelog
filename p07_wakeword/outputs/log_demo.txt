@@ -1,0 +1,88 @@
+$ ./vl -m p07_wakeword demo --no-play --no-pause
+
+==============================================================================
+ STEP 1 of 8  The problem
+==============================================================================
+A teacher is holding a baby. The feed must go in the log, and both hands are busy.
+say           log line
+------------  -------------
+marvin, go    feed logged
+marvin, down  nap started
+marvin, up    nap ended
+marvin, yes   diaper logged
+The command words are stand-ins: 'feeding', 'nap' and 'diaper' are not in the training data.
+
+==============================================================================
+ STEP 2 of 8  'marvin, go'
+==============================================================================
+Two test clips by speakers the models never heard.
+  audio: p07_wakeword/outputs/demo/quiet_room.wav
+      1.7 s  wake     listening for a command
+      2.9 s  log      feed logged 21:32
+
+==============================================================================
+ STEP 3 of 8  Sound to answer
+==============================================================================
+What happens to every second of sound, ten times a second.
+samples in                                         16000
+log-mel picture                                    40 x 51 (bands x frames)
+numbers out                                        2 (other, marvin)
+score of the 'marvin' clip alone                   0.9999 (threshold 0.9975)
+
+==============================================================================
+ STEP 4 of 8  One word, one log line
+==============================================================================
+The word fills many overlapping seconds. Count the triggers without the 1 s pause.
+with the refractory period                         1 trigger(s)
+without it                                         5 trigger(s)
+
+==============================================================================
+ STEP 5 of 8  The same words over a crying baby
+==============================================================================
+The word is 10 dB louder than the crying.
+  crying: ESC-50 dataset (K. J. Piczak, 2015), licence CC BY-NC 3.0, played here for non-commercial study only
+  audio: p07_wakeword/outputs/demo/over_crying.wav
+      1.7 s  wake     listening for a command
+      4.8 s  timeout  no command heard
+  plot: p07_wakeword/outputs/demo_timeline.png
+
+==============================================================================
+ STEP 6 of 8  60 minutes of crying and laughing
+==============================================================================
+Nobody says the word. Every trigger is a false entry in the log.
+     10 min listened, false accepts so far: 1
+     20 min listened, false accepts so far: 1
+     30 min listened, false accepts so far: 1
+     40 min listened, false accepts so far: 1
+     50 min listened, false accepts so far: 1
+     60 min listened, false accepts so far: 1
+false accepts per hour                             1.0 (95% interval 0.0 to 5.6)
+different crying and laughing in it                3.7 minutes, remixed
+time to listen                                     26 s
+
+==============================================================================
+ STEP 7 of 8  Where it fails
+==============================================================================
+A missed 'marvin', and the word that fools it.
+missed                                             marvin/0b57a6ed_nohash_0.wav (score alone, in silence: 0.9321)
+  audio: p07_wakeword/outputs/demo/missed_marvin.wav
+most like 'marvin' (first 60 clips of each other word) follow/18f8afd5_nohash_0.wav (score 0.7264)
+  audio: p07_wakeword/outputs/demo/fooled_by.wav
+
+==============================================================================
+ STEP 8 of 8  The score
+==============================================================================
+From the saved test runs.
+nobody says 'marvin'  hours  false accepts per hour  95% interval
+--------------------  -----  ----------------------  ------------
+nursery                 1.0                     1.0  0.0 to 5.6
+nursery-words           1.0                     0.0  0.0 to 3.7
+household               1.0                     1.0  0.0 to 5.6
+talk                    5.0                    31.0  26.3 to 36.3
+somebody says 'marvin'  missed %
+----------------------  --------
+quiet room                  16.9
+20 dB over nursery          17.9
+10 dB over nursery          24.6
+0 dB over nursery           59.0
+int8, one window, sound to answer, p95 right now   4.14 ms (load average 26)

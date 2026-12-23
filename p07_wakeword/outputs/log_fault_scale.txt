@@ -1,0 +1,6 @@
+$ ./vl -m p07_wakeword eval --inject skew-scale
+
+== commands_shift-noise (torch) on the official test set, fault: skew-scale ==
+top-1 accuracy                                     90.27 % (95% interval 89.4 to 91.1)
+most common mix-ups: go heard as down (47), no heard as down (40), go heard as no (32), right heard as unknown (24), off heard as up (15)
+plot: p07_wakeword/outputs/confusion_commands_shift-noise_skew-scale.png

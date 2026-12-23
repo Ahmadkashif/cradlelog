@@ -1,0 +1,8 @@
+$ ./vl -m p07_wakeword wake --stream nursery nursery-words --inject no-smoothing
+
+== False accepts on test sound, threshold 0.9975, fault: no-smoothing ==
+nursery-words: set off by backward (1), dog (1), five (1), wow (1)
+stream         hours  different noise, min  false accepts  per hour  95% interval
+-------------  -----  --------------------  -------------  --------  -------------
+nursery         1.00                   3.7              1      1.00  0.03 to 5.57
+nursery-words   1.00                   3.7              4      4.00  1.09 to 10.24
