@@ -84,3 +84,7 @@ Speech Commands v0.02, ESC-50 and LibriSpeech dev-clean, all in `data/`. ESC-50 
 ## Licence
 
 Code and docs: MIT (see `LICENSE`). Third-party data and anything derived from it keep their own licences, listed in `NOTICE.md`.
+
+## Contributing
+
+Commits and pull requests follow `~/Desktop/code/GITHUB-WORKFLOW.md`. Read it before any git or GitHub command.
